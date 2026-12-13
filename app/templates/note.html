@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}{{ note.title }} · Notes{% endblock %}
+{% block content %}
+<article class="note-detail">
+  <h1>{{ note.title }}</h1>
+  <p class="date">{{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+  <div class="body">{{ note.text }}</div>
+</article>
+<div class="actions">
+  <a class="btn" href="/notes/{{ note.id }}/edit">Edit</a>
+  <form method="post" action="/notes/{{ note.id }}/delete">
+    <button class="btn danger" type="submit">Delete</button>
+  </form>
+</div>
+<a href="/notes">← Back to all notes</a>
+{% endblock %}

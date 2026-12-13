@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}All notes · Notes{% endblock %}
+{% block content %}
+<h1>All notes</h1>
+<form class="search" method="get" action="/notes">
+  <input type="search" name="q" value="{{ query }}" placeholder="Search notes">
+  <button type="submit">Search</button>
+</form>
+{% if notes %}
+<ul class="note-list">
+  {% for note in notes %}
+  <li>
+    <a class="note-title" href="/notes/{{ note.id }}">{{ note.title }}</a>
+    <span class="date">{{ note.created_at.strftime('%Y-%m-%d') }}</span>
+    <p class="preview">{{ note.text[:120] }}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No notes yet. <a href="/notes/new">Create the first one</a>.</p>
+{% endif %}
+{% endblock %}

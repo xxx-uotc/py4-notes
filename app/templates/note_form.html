@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}{% if note %}Edit{% else %}New{% endif %} note · Notes{% endblock %}
+{% block content %}
+<h1>{% if note %}Edit note{% else %}New note{% endif %}</h1>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form method="post" action="{% if note %}/notes/{{ note.id }}/edit{% else %}/notes/new{% endif %}">
+  <label>Title
+    <input name="title" value="{{ title if title is defined else (note.title if note else '') }}" required>
+  </label>
+  <label>Text
+    <textarea name="text" rows="10">{{ text if text is defined else (note.text if note else '') }}</textarea>
+  </label>
+  <div class="actions">
+    <button class="btn" type="submit">Save</button>
+    <a href="/notes">Cancel</a>
+  </div>
+</form>
+{% endblock %}
