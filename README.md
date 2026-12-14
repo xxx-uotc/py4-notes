@@ -4,7 +4,7 @@
 
 **Author:** Xu Xiaoxuan  
 **Instructor:** Kiryl Atrokhau  
-**Topic:** Notes  
+**Topic:** Notes (notebooks + notes)  
 **Level:** satisfactory  
 **Python:** 3.12 or newer
 
@@ -12,20 +12,25 @@
 **Repository:** <https://github.com/xxx-uotc/py4-notes>  
 **Hosting:** Render (free plan)
 
-A small FastAPI service that keeps notes in SQLite. HTML pages are
-built with Jinja2 templates and styled with a plain CSS file.
+A small FastAPI service that keeps notes in notebooks, stored in
+SQLite. HTML pages are built with Jinja2 templates and styled with a
+plain CSS file.
 
 ## What is implemented
 
 - Several application modules: `models.py`, `db.py`, `crud.py` and
   `main.py`, plus `templates/` and `static/`.
-- Jinja2 pages: note list with search, note detail, create/edit forms
-  and a 404 page.
-- A single SQLite table (`notes`). The application creates the table
-  at start-up; when the database is empty three demo notes are added.
-  Data survives a restart.
-- Create, read, update and delete for notes, plus a search over titles
-  and bodies; validation errors are shown on the form.
+- Two related SQLite entities: `notebooks` → `notes`, a one-to-many
+  relation. Deleting a notebook removes its notes as well (ORM
+  `delete-orphan` cascade plus `ON DELETE CASCADE`), so no orphans
+  remain.
+- Tables are created by the application at start-up; when the database
+  is empty two notebooks with three notes are added. Data survives a
+  restart.
+- Notebook pages: list, create, rename and delete.
+- Note create, read, update and delete, plus a search over titles and
+  bodies and a filter by notebook; validation errors are shown on the
+  form.
 - `.gitignore` excluding `venv/`, `.env` and `*.db`.
 
 ## How to run locally
@@ -46,10 +51,10 @@ created in the project folder on the first start.
 app/
   __init__.py
   main.py        FastAPI routes and start-up
-  models.py      SQLAlchemy table
+  models.py      SQLAlchemy tables and relations
   db.py          engine, session factory, table creation
-  crud.py        note queries and mutations
-  templates/     Jinja2 pages
+  crud.py        notebook and note queries and mutations
+  templates/     base, notes, note, note_form, notebooks, 404
   static/        style.css
 requirements.txt
 README.md
@@ -74,7 +79,7 @@ The service is hosted on Render (free plan) with these commands:
 
 The free instance sleeps when idle, so the first request may take
 about 50 seconds. Its disk is not persistent: each new deploy starts
-with a fresh database and the demo notes are inserted again.
+with a fresh database and the demo notebooks are inserted again.
 
 ## Git and commits
 

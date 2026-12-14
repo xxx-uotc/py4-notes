@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Notebooks · Notes{% endblock %}
+{% block content %}
+<h1>Notebooks</h1>
+<p class="empty">Folders that keep your notes together.</p>
+{% if error %}<p class="error">{{ error }}</p>{% endif %}
+<form class="row-form" method="post" action="/notebooks">
+  <input name="name" type="text" maxlength="100" placeholder="Notebook name" required>
+  <button class="btn" type="submit">Add notebook</button>
+</form>
+{% if notebooks %}
+<ul class="nb-list">
+  {% for nb in notebooks %}
+  <li>
+    <div>
+      <a class="note-title" href="/notes?notebook_id={{ nb.id }}">{{ nb.name }}</a>
+      <span class="badge">{{ nb.notes | length }} note{{ '' if nb.notes | length == 1 else 's' }}</span>
+    </div>
+    <div class="inline">
+      <form method="post" action="/notebooks/{{ nb.id }}/rename">
+        <input name="name" type="text" maxlength="100" value="{{ nb.name }}" required>
+        <button class="btn small" type="submit">Rename</button>
+      </form>
+      <form method="post" action="/notebooks/{{ nb.id }}/delete">
+        <button class="btn danger small" type="submit">Delete</button>
+      </form>
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% else %}
+<p class="empty">No notebooks yet — add one above.</p>
+{% endif %}
+{% endblock %}

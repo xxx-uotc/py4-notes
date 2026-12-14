@@ -3,7 +3,10 @@
 {% block content %}
 <article class="note-detail">
   <h1>{{ note.title }}</h1>
-  <p class="date">{{ note.created_at.strftime('%Y-%m-%d %H:%M') }}</p>
+  <p class="date">
+    {{ note.created_at.strftime('%Y-%m-%d %H:%M') }}
+    · <a href="/notes?notebook_id={{ note.notebook_id }}">{{ note.notebook.name }}</a>
+  </p>
   <div class="body">{{ note.text }}</div>
 </article>
 <div class="actions">

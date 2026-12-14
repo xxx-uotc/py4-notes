@@ -7,6 +7,14 @@
   <label>Title
     <input name="title" value="{{ title if title is defined else (note.title if note else '') }}" required>
   </label>
+  <label>Notebook
+    <select name="notebook_id" required>
+      {% for nb in notebooks %}
+      <option value="{{ nb.id }}"
+        {% if (selected if selected is defined else (note.notebook_id if note else none)) == nb.id %}selected{% endif %}>{{ nb.name }}</option>
+      {% endfor %}
+    </select>
+  </label>
   <label>Text
     <textarea name="text" rows="10">{{ text if text is defined else (note.text if note else '') }}</textarea>
   </label>

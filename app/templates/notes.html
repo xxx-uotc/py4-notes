@@ -4,19 +4,26 @@
 <h1>All notes</h1>
 <form class="search" method="get" action="/notes">
   <input type="search" name="q" value="{{ query }}" placeholder="Search notes">
-  <button type="submit">Search</button>
+  <select name="notebook_id">
+    <option value="">All notebooks</option>
+    {% for nb in notebooks %}
+    <option value="{{ nb.id }}" {% if notebook_id == nb.id %}selected{% endif %}>{{ nb.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
 </form>
 {% if notes %}
 <ul class="note-list">
   {% for note in notes %}
   <li>
     <a class="note-title" href="/notes/{{ note.id }}">{{ note.title }}</a>
+    <a class="badge" href="/notes?notebook_id={{ note.notebook_id }}">{{ note.notebook.name }}</a>
     <span class="date">{{ note.created_at.strftime('%Y-%m-%d') }}</span>
     <p class="preview">{{ note.text[:120] }}</p>
   </li>
   {% endfor %}
 </ul>
 {% else %}
-<p class="empty">No notes yet. <a href="/notes/new">Create the first one</a>.</p>
+<p class="empty">No notes here. <a href="/notes/new">Create one</a>.</p>
 {% endif %}
 {% endblock %}
