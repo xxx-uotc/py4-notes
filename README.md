@@ -5,7 +5,7 @@
 **Author:** Xu Xiaoxuan  
 **Instructor:** Kiryl Atrokhau  
 **Topic:** Notes (notebooks + notes)  
-**Level:** satisfactory  
+**Level:** good  
 **Python:** 3.12 or newer
 
 **Application:** <https://py4-notes.onrender.com>  
@@ -14,12 +14,12 @@
 
 A small FastAPI service that keeps notes in notebooks, stored in
 SQLite. HTML pages are built with Jinja2 templates and styled with a
-plain CSS file.
+plain CSS file. The same data is also available through a JSON API.
 
 ## What is implemented
 
-- Several application modules: `models.py`, `db.py`, `crud.py` and
-  `main.py`, plus `templates/` and `static/`.
+- Several application modules: `models.py`, `db.py`, `crud.py`,
+  `schemas.py` and `main.py`, plus `templates/` and `static/`.
 - Two related SQLite entities: `notebooks` → `notes`, a one-to-many
   relation. Deleting a notebook removes its notes as well (ORM
   `delete-orphan` cascade plus `ON DELETE CASCADE`), so no orphans
@@ -31,6 +31,9 @@ plain CSS file.
 - Note create, read, update and delete, plus a search over titles and
   bodies and a filter by notebook; validation errors are shown on the
   form.
+- A `/api` JSON API with GET, POST, PATCH and DELETE, Pydantic request
+  validation and the documented status codes; `/docs` is interactive
+  and can execute every API request.
 - `.gitignore` excluding `venv/`, `.env` and `*.db`.
 
 ## How to run locally
@@ -50,15 +53,49 @@ created in the project folder on the first start.
 ```
 app/
   __init__.py
-  main.py        FastAPI routes and start-up
+  main.py        FastAPI routes, JSON API and start-up
   models.py      SQLAlchemy tables and relations
   db.py          engine, session factory, table creation
   crud.py        notebook and note queries and mutations
+  schemas.py     Pydantic request and response models
   templates/     base, notes, note, note_form, notebooks, 404
   static/        style.css
 requirements.txt
 README.md
 .gitignore
+```
+
+## JSON API
+
+All API routes are grouped under the `api` tag in `/docs`
+(<https://py4-notes.onrender.com/docs>), where they can be tried out
+directly in the browser. HTML pages are excluded from the schema, so
+the documentation shows only the API.
+
+| Method | Path | Result |
+| --- | --- | --- |
+| GET | `/api/notebooks` | 200 — list of notebooks |
+| POST | `/api/notebooks` | 201 — created notebook |
+| GET | `/api/notebooks/{id}` | 200 / 404 |
+| PATCH | `/api/notebooks/{id}` | 200 / 404 / 422 |
+| DELETE | `/api/notebooks/{id}` | 204 / 404 (cascades to notes) |
+| GET | `/api/notes` | 200 — list, `?q=` and `?notebook_id=` filters |
+| POST | `/api/notes` | 201 / 404 (unknown notebook) / 422 |
+| GET | `/api/notes/{id}` | 200 / 404 |
+| PATCH | `/api/notes/{id}` | 200 / 404 / 422 |
+| DELETE | `/api/notes/{id}` | 204 / 404 |
+
+Request bodies are validated by `schemas.py`: for example
+`POST /api/notes` needs `{"title": "...", "notebook_id": 1}` and an
+optional `"text"`. A missing field or an empty title returns 422 with
+a JSON detail describing the error; an unknown id returns 404.
+
+Example:
+
+```powershell
+curl https://py4-notes.onrender.com/api/notebooks
+curl -X POST https://py4-notes.onrender.com/api/notebooks `
+  -H "Content-Type: application/json" -d '{\"name\": \"Work\"}'
 ```
 
 ## Configuration

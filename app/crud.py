@@ -43,7 +43,7 @@ def list_notes(
     db: Session, query: str = "", notebook_id: int | None = None
 ) -> list[Note]:
     """Return notes, optionally filtered by search and notebook."""
-    stmt = select(Note).order_by(Note.created_at.desc(), Note.id.desc())
+    stmt = select(Note).order_by(Note.updated_at.desc(), Note.id.desc())
     if notebook_id is not None:
         stmt = stmt.where(Note.notebook_id == notebook_id)
     if query:
@@ -63,7 +63,7 @@ def create_note(
     db: Session, title: str, text: str, notebook_id: int
 ) -> Note:
     """Insert and return a new note inside a notebook."""
-    note = Note(title=title, text=text, notebook_id=notebook_id)
+    note = Note(title=title.strip(), text=text, notebook_id=notebook_id)
     db.add(note)
     db.commit()
     db.refresh(note)
@@ -74,7 +74,7 @@ def update_note(
     db: Session, note: Note, title: str, text: str, notebook_id: int
 ) -> Note:
     """Change the title, body and notebook of an existing note."""
-    note.title = title
+    note.title = title.strip()
     note.text = text
     note.notebook_id = notebook_id
     db.commit()
