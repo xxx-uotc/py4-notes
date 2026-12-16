@@ -10,9 +10,15 @@
   <header class="topbar">
     <a class="brand" href="/notes">Notes</a>
     <nav>
+      {% if user %}
       <a href="/notes">All notes</a>
       <a href="/notebooks">Notebooks</a>
       <a class="btn" href="/notes/new">New note</a>
+      <span class="user-chip">{{ user.username }}</span>
+      <form method="post" action="/logout">
+        <button class="btn small" type="submit">Log out</button>
+      </form>
+      {% endif %}
     </nav>
   </header>
   <main class="container">

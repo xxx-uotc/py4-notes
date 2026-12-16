@@ -134,3 +134,19 @@ input, textarea, select {
 
 .empty, .error { color: var(--muted); }
 .error { color: var(--danger); }
+
+.topbar nav form { margin: 0; }
+.user-chip { color: var(--muted); font-size: 13px; }
+
+.auth-card {
+  max-width: 380px;
+  margin: 48px auto;
+  padding: 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.auth-card h1 { font-size: 22px; margin-bottom: 8px; }
+.auth-card .hint { color: var(--muted); margin: 0 0 20px; }
+.auth-card .btn { width: 100%; }
+.auth-card p.hint:last-child { margin: 18px 0 0; text-align: center; }

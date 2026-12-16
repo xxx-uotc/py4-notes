@@ -5,6 +5,15 @@ from datetime import datetime
 from pydantic import BaseModel, ConfigDict, Field
 
 
+class UserOut(BaseModel):
+    """Public information about the signed-in account."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    username: str
+
+
 class NotebookCreate(BaseModel):
     """Body for POST /api/notebooks."""
 

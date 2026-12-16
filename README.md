@@ -14,19 +14,27 @@
 
 A small FastAPI service that keeps notes in notebooks, stored in
 SQLite. HTML pages are built with Jinja2 templates and styled with a
-plain CSS file. The same data is also available through a JSON API.
+plain CSS file. Every account has its own private data, and the same
+data is also available through a JSON API.
 
 ## What is implemented
 
 - Several application modules: `models.py`, `db.py`, `crud.py`,
-  `schemas.py` and `main.py`, plus `templates/` and `static/`.
-- Two related SQLite entities: `notebooks` → `notes`, a one-to-many
-  relation. Deleting a notebook removes its notes as well (ORM
-  `delete-orphan` cascade plus `ON DELETE CASCADE`), so no orphans
-  remain.
+  `schemas.py`, `security.py`, `auth.py`, `seed.py` and `main.py`,
+  plus `templates/` and `static/`.
+- Three related SQLite entities: `users` → `notebooks` → `notes`.
+  Deleting a notebook removes its notes as well (ORM `delete-orphan`
+  cascade plus `ON DELETE CASCADE`), so no orphans remain.
 - Tables are created by the application at start-up; when the database
-  is empty two notebooks with three notes are added. Data survives a
-  restart.
+  is empty a demo account with two notebooks and three notes is added.
+  Data survives a restart.
+- Registration, login and logout. Passwords are stored only as salted
+  PBKDF2-HMAC-SHA256 hashes (`security.py`); the plain password is
+  never written to the database.
+- Every HTML page requires a session; anonymous visitors are sent to
+  `/login`. The JSON API answers 401 without a session.
+- **Per-user isolation**: every query is filtered by `user_id`, so a
+  record belonging to another account is simply not found (404).
 - Notebook pages: list, create, rename and delete.
 - Note create, read, update and delete, plus a search over titles and
   bodies and a filter by notebook; validation errors are shown on the
@@ -45,35 +53,57 @@ pip install -r requirements.txt
 uvicorn app.main:app --reload
 ```
 
-Then open <http://127.0.0.1:8000>. The SQLite file `notes.db` is
-created in the project folder on the first start.
+Then open <http://127.0.0.1:8000> and register, or use the demo
+account **demo / demo1234**. The SQLite file `notes.db` is created in
+the project folder on the first start.
 
 ## Project structure
 
 ```
 app/
   __init__.py
-  main.py        FastAPI routes, JSON API and start-up
+  main.py        FastAPI routes, accounts, JSON API and start-up
   models.py      SQLAlchemy tables and relations
   db.py          engine, session factory, table creation
-  crud.py        notebook and note queries and mutations
+  crud.py        per-user queries and mutations
   schemas.py     Pydantic request and response models
-  templates/     base, notes, note, note_form, notebooks, 404
+  security.py    password hashing and session key
+  auth.py        session dependencies for pages and API
+  seed.py        demo account on an empty database
+  templates/     base, notes, note, note_form, notebooks,
+                 login, register, 404
   static/        style.css
 requirements.txt
 README.md
 .gitignore
 ```
 
+## Accounts and authentication
+
+The website and `/api` share one signed session cookie: log in on the
+site, then calls from `/docs` or from a script carry the same cookie.
+`SessionMiddleware` signs it with `SECRET_KEY` (see Configuration).
+
+| Page | Purpose |
+| --- | --- |
+| `/register` | Create an account (name 1–50 chars, password ≥ 6 chars) |
+| `/login` | Open a session |
+| `/logout` | Close the session (POST) |
+
+Validation errors are displayed on the form; a wrong password or a
+name that is already taken does not create an account.
+
 ## JSON API
 
 All API routes are grouped under the `api` tag in `/docs`
 (<https://py4-notes.onrender.com/docs>), where they can be tried out
 directly in the browser. HTML pages are excluded from the schema, so
-the documentation shows only the API.
+the documentation shows only the API. **Every API route returns 401
+when there is no session.**
 
 | Method | Path | Result |
 | --- | --- | --- |
+| GET | `/api/me` | 200 — the signed-in account |
 | GET | `/api/notebooks` | 200 — list of notebooks |
 | POST | `/api/notebooks` | 201 — created notebook |
 | GET | `/api/notebooks/{id}` | 200 / 404 |
@@ -88,14 +118,15 @@ the documentation shows only the API.
 Request bodies are validated by `schemas.py`: for example
 `POST /api/notes` needs `{"title": "...", "notebook_id": 1}` and an
 optional `"text"`. A missing field or an empty title returns 422 with
-a JSON detail describing the error; an unknown id returns 404.
+a JSON detail describing the error; an unknown id — or somebody
+else's id — returns 404.
 
-Example:
+Example (log in first, then the cookie is reused):
 
 ```powershell
-curl https://py4-notes.onrender.com/api/notebooks
-curl -X POST https://py4-notes.onrender.com/api/notebooks `
-  -H "Content-Type: application/json" -d '{\"name\": \"Work\"}'
+curl -c cookies.txt -X POST https://py4-notes.onrender.com/login `
+  -d "username=demo&password=demo1234"
+curl -b cookies.txt https://py4-notes.onrender.com/api/notebooks
 ```
 
 ## Configuration
@@ -103,7 +134,11 @@ curl -X POST https://py4-notes.onrender.com/api/notebooks `
 | Variable | Meaning | Default |
 | --- | --- | --- |
 | `DATABASE_URL` | SQLAlchemy URL for the database. | `sqlite:///./notes.db` |
-| `TESTING` | Set to `1` to skip start-up database creation. | unset |
+| `SECRET_KEY` | Key used to sign the session cookie. | random key per start |
+| `TESTING` | Set to `1` to skip start-up seeding. | unset |
+
+Set `SECRET_KEY` to a fixed random value in production, otherwise
+sessions are invalidated whenever the process restarts.
 
 ## Deployment
 
@@ -113,10 +148,11 @@ The service is hosted on Render (free plan) with these commands:
 | --- | --- |
 | Build Command | `pip install -r requirements.txt` |
 | Start Command | `uvicorn app.main:app --host 0.0.0.0 --port $PORT` |
+| Environment | `SECRET_KEY` = a random secret |
 
 The free instance sleeps when idle, so the first request may take
 about 50 seconds. Its disk is not persistent: each new deploy starts
-with a fresh database and the demo notebooks are inserted again.
+with a fresh database and the demo account is inserted again.
 
 ## Git and commits
 

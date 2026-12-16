@@ -1,69 +1,120 @@
-"""Data access helpers for notebooks and notes."""
+"""Data access functions.
+
+Every query is scoped to a user id: a record belonging to somebody
+else is simply not found, which is how account isolation is enforced.
+"""
 
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
-from app.models import Note, Notebook
+from app import schemas
+from app.models import Note, Notebook, User
 
 
-def list_notebooks(db: Session) -> list[Notebook]:
-    """Return all notebooks in name order."""
-    return list(db.scalars(select(Notebook).order_by(Notebook.name)))
+def create_user(db: Session, username: str, password_hash: str) -> User:
+    """Insert a new account with an already hashed password."""
+    user = User(username=username, password_hash=password_hash)
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
 
 
-def get_notebook(db: Session, notebook_id: int) -> Notebook | None:
-    """Look up one notebook by its primary key."""
-    return db.get(Notebook, notebook_id)
+def get_user(db: Session, user_id: int) -> User | None:
+    """Return an account by its primary key."""
+    return db.get(User, user_id)
 
 
-def create_notebook(db: Session, name: str) -> Notebook:
-    """Insert and return a new notebook."""
-    notebook = Notebook(name=name)
+def get_user_by_name(db: Session, username: str) -> User | None:
+    """Return an account by its unique name."""
+    return db.scalar(select(User).where(User.username == username))
+
+
+def list_notebooks(db: Session, user_id: int) -> list[Notebook]:
+    """Return the user's notebooks ordered by name."""
+    statement = (
+        select(Notebook)
+        .where(Notebook.user_id == user_id)
+        .order_by(Notebook.name, Notebook.id)
+    )
+    return list(db.scalars(statement))
+
+
+def get_notebook(
+    db: Session, user_id: int, notebook_id: int
+) -> Notebook | None:
+    """Return one of the user's notebooks, or None."""
+    return db.scalar(
+        select(Notebook).where(
+            Notebook.id == notebook_id, Notebook.user_id == user_id
+        )
+    )
+
+
+def create_notebook(db: Session, user_id: int, name: str) -> Notebook:
+    """Create a notebook owned by the user."""
+    notebook = Notebook(name=name.strip(), user_id=user_id)
     db.add(notebook)
     db.commit()
     db.refresh(notebook)
     return notebook
 
 
-def rename_notebook(db: Session, notebook: Notebook, name: str) -> Notebook:
-    """Change the name of an existing notebook."""
-    notebook.name = name
+def rename_notebook(
+    db: Session, notebook: Notebook, name: str
+) -> Notebook:
+    """Change a notebook's name."""
+    notebook.name = name.strip()
     db.commit()
     db.refresh(notebook)
     return notebook
 
 
 def delete_notebook(db: Session, notebook: Notebook) -> None:
-    """Delete a notebook; its notes go with it (no orphans)."""
+    """Delete a notebook and, through the relationship, all its notes."""
     db.delete(notebook)
     db.commit()
 
 
 def list_notes(
-    db: Session, query: str = "", notebook_id: int | None = None
+    db: Session,
+    user_id: int,
+    query: str = "",
+    notebook_id: int | None = None,
 ) -> list[Note]:
-    """Return notes, optionally filtered by search and notebook."""
-    stmt = select(Note).order_by(Note.updated_at.desc(), Note.id.desc())
+    """Return the user's notes, optionally filtered and searched."""
+    statement = select(Note).where(Note.user_id == user_id)
     if notebook_id is not None:
-        stmt = stmt.where(Note.notebook_id == notebook_id)
-    if query:
-        pattern = f"%{query}%"
-        stmt = stmt.where(
+        statement = statement.where(Note.notebook_id == notebook_id)
+    text = query.strip()
+    if text:
+        pattern = f"%{text}%"
+        statement = statement.where(
             or_(Note.title.ilike(pattern), Note.text.ilike(pattern))
         )
-    return list(db.scalars(stmt))
+    statement = statement.order_by(Note.updated_at.desc(), Note.id.desc())
+    return list(db.scalars(statement))
 
 
-def get_note(db: Session, note_id: int) -> Note | None:
-    """Look up one note by its primary key."""
-    return db.get(Note, note_id)
+def get_note(db: Session, user_id: int, note_id: int) -> Note | None:
+    """Return one of the user's notes, or None."""
+    return db.scalar(
+        select(Note).where(Note.id == note_id, Note.user_id == user_id)
+    )
 
 
 def create_note(
-    db: Session, title: str, text: str, notebook_id: int
-) -> Note:
-    """Insert and return a new note inside a notebook."""
-    note = Note(title=title.strip(), text=text, notebook_id=notebook_id)
+    db: Session, user_id: int, data: schemas.NoteCreate
+) -> Note | None:
+    """Create a note; return None when the notebook is not the user's."""
+    if get_notebook(db, user_id, data.notebook_id) is None:
+        return None
+    note = Note(
+        title=data.title.strip(),
+        text=data.text,
+        notebook_id=data.notebook_id,
+        user_id=user_id,
+    )
     db.add(note)
     db.commit()
     db.refresh(note)
@@ -71,18 +122,23 @@ def create_note(
 
 
 def update_note(
-    db: Session, note: Note, title: str, text: str, notebook_id: int
-) -> Note:
-    """Change the title, body and notebook of an existing note."""
-    note.title = title.strip()
-    note.text = text
-    note.notebook_id = notebook_id
+    db: Session, note: Note, data: schemas.NoteUpdate
+) -> Note | None:
+    """Apply a partial update; return None for a foreign notebook."""
+    if data.notebook_id is not None:
+        if get_notebook(db, note.user_id, data.notebook_id) is None:
+            return None
+        note.notebook_id = data.notebook_id
+    if data.title is not None:
+        note.title = data.title.strip()
+    if data.text is not None:
+        note.text = data.text
     db.commit()
     db.refresh(note)
     return note
 
 
 def delete_note(db: Session, note: Note) -> None:
-    """Remove a note permanently."""
+    """Delete a note."""
     db.delete(note)
     db.commit()

@@ -3,7 +3,7 @@
 {% block content %}
 <h1>All notes</h1>
 <form class="search" method="get" action="/notes">
-  <input type="search" name="q" value="{{ query }}" placeholder="Search notes">
+  <input type="search" name="q" value="{{ q }}" placeholder="Search notes">
   <select name="notebook_id">
     <option value="">All notebooks</option>
     {% for nb in notebooks %}
