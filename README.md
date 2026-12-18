@@ -5,7 +5,7 @@
 **Author:** Xu Xiaoxuan  
 **Instructor:** Kiryl Atrokhau  
 **Topic:** Notes (notebooks + notes)  
-**Level:** good  
+**Level:** excellent  
 **Python:** 3.12 or newer
 
 **Application:** <https://py4-notes.onrender.com>  
@@ -21,7 +21,7 @@ data is also available through a JSON API.
 
 - Several application modules: `models.py`, `db.py`, `crud.py`,
   `schemas.py`, `security.py`, `auth.py`, `seed.py` and `main.py`,
-  plus `templates/` and `static/`.
+  plus `templates/`, `static/` and `tests/`.
 - Three related SQLite entities: `users` → `notebooks` → `notes`.
   Deleting a notebook removes its notes as well (ORM `delete-orphan`
   cascade plus `ON DELETE CASCADE`), so no orphans remain.
@@ -42,6 +42,9 @@ data is also available through a JSON API.
 - A `/api` JSON API with GET, POST, PATCH and DELETE, Pydantic request
   validation and the documented status codes; `/docs` is interactive
   and can execute every API request.
+- A 26-case pytest suite covering the API, accounts, per-user
+  isolation, HTML pages and persistence; it uses a temporary database
+  and never touches the working `notes.db`.
 - `.gitignore` excluding `venv/`, `.env` and `*.db`.
 
 ## How to run locally
@@ -73,6 +76,7 @@ app/
   templates/     base, notes, note, note_form, notebooks,
                  login, register, 404
   static/        style.css
+tests/         26 pytest cases (temporary database)
 requirements.txt
 README.md
 .gitignore
@@ -127,6 +131,25 @@ Example (log in first, then the cookie is reused):
 curl -c cookies.txt -X POST https://py4-notes.onrender.com/login `
   -d "username=demo&password=demo1234"
 curl -b cookies.txt https://py4-notes.onrender.com/api/notebooks
+```
+
+## Testing
+
+`tests/` contains 26 pytest cases grouped by topic: `test_api.py`
+(status codes, validation, cascade delete), `test_auth.py`
+(registration, password hashing, login and logout),
+`test_isolation.py` (one account cannot read another's records),
+`test_pages.py` (HTML pages, search and filters) and
+`test_persistence.py` (data survives a restart).
+
+`conftest.py` overrides the `get_db` dependency with a temporary
+SQLite file and sets `TESTING=1` so start-up seeding is skipped.
+`helpers.py` creates accounts and test data. The working `notes.db`
+is never opened by the suite.
+
+```powershell
+venv\Scripts\activate
+python -m pytest -q
 ```
 
 ## Configuration
