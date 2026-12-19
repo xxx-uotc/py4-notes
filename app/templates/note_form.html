@@ -1,26 +1,50 @@
 {% extends "base.html" %}
-{% block title %}{% if note %}Edit{% else %}New{% endif %} note · Notes{% endblock %}
+
+{% block title %}{% if note %}Edit note{% else %}New note{% endif %}{% endblock %}
+
 {% block content %}
-<h1>{% if note %}Edit note{% else %}New note{% endif %}</h1>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-<form method="post" action="{% if note %}/notes/{{ note.id }}/edit{% else %}/notes/new{% endif %}">
-  <label>Title
-    <input name="title" value="{{ title if title is defined else (note.title if note else '') }}" required>
-  </label>
-  <label>Notebook
-    <select name="notebook_id" required>
-      {% for nb in notebooks %}
-      <option value="{{ nb.id }}"
-        {% if (selected if selected is defined else (note.notebook_id if note else none)) == nb.id %}selected{% endif %}>{{ nb.name }}</option>
+<div class="card narrow">
+  <a class="back" href="/notes">← All notes</a>
+  <h1>{% if note %}Edit note{% else %}New note{% endif %}</h1>
+  <p class="muted">Give it a title, choose a notebook, and start writing.</p>
+
+  {% if error %}
+  <div class="alert">{{ error }}</div>
+  {% endif %}
+
+  {% if notebooks %}
+  <form method="post"
+        action="{% if note %}/notes/{{ note.id }}/edit{% else %}/notes/new{% endif %}"
+        class="stack" style="margin-top:20px">
+    <label for="title">Title</label>
+    <input id="title" name="title" type="text" maxlength="150" required
+           value="{{ note.title if note else '' }}">
+
+    <label for="notebook_id">Notebook</label>
+    <select id="notebook_id" name="notebook_id" required>
+      {% for notebook in notebooks %}
+      <option value="{{ notebook.id }}"
+              {% if note and note.notebook_id == notebook.id %}selected{% endif %}>
+        {{ notebook.name }}
+      </option>
       {% endfor %}
     </select>
-  </label>
-  <label>Text
-    <textarea name="text" rows="10">{{ text if text is defined else (note.text if note else '') }}</textarea>
-  </label>
-  <div class="actions">
-    <button class="btn" type="submit">Save</button>
-    <a href="/notes">Cancel</a>
-  </div>
-</form>
+
+    <label for="text">Text</label>
+    <textarea id="text" name="text" rows="10">{{ note.text if note else '' }}</textarea>
+
+    <div class="button-row" style="margin-top:8px">
+      <button type="submit" class="btn btn-primary">
+        {% if note %}Save changes{% else %}Create note{% endif %}
+      </button>
+      <a class="btn btn-ghost" href="/notes">Cancel</a>
+    </div>
+  </form>
+  {% else %}
+  <p class="empty">
+    You need a notebook before writing a note.
+    <a href="/notebooks">Create one here</a>.
+  </p>
+  {% endif %}
+</div>
 {% endblock %}

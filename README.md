@@ -14,8 +14,8 @@
 
 A small FastAPI service that keeps notes in notebooks, stored in
 SQLite. HTML pages are built with Jinja2 templates and styled with a
-plain CSS file. Every account has its own private data, and the same
-data is also available through a JSON API.
+single plain CSS file (no framework). Every account has its own private
+data, and the same data is also available through a JSON API.
 
 ## What is implemented
 
@@ -35,6 +35,8 @@ data is also available through a JSON API.
   `/login`. The JSON API answers 401 without a session.
 - **Per-user isolation**: every query is filtered by `user_id`, so a
   record belonging to another account is simply not found (404).
+- A responsive two-column layout: sidebar navigation, note card grids,
+  stat counters, empty states and styled forms in `static/style.css`.
 - Notebook pages: list, create, rename and delete.
 - Note create, read, update and delete, plus a search over titles and
   bodies and a filter by notebook; validation errors are shown on the

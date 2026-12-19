@@ -1,29 +1,72 @@
 {% extends "base.html" %}
-{% block title %}All notes · Notes{% endblock %}
+
+{% block title %}Notes{% endblock %}
+
 {% block content %}
-<h1>All notes</h1>
-<form class="search" method="get" action="/notes">
-  <input type="search" name="q" value="{{ q }}" placeholder="Search notes">
-  <select name="notebook_id">
-    <option value="">All notebooks</option>
-    {% for nb in notebooks %}
-    <option value="{{ nb.id }}" {% if notebook_id == nb.id %}selected{% endif %}>{{ nb.name }}</option>
-    {% endfor %}
-  </select>
-  <button type="submit">Filter</button>
-</form>
+<div class="page-head">
+  <div>
+    <h1>{% if notebook_id %}Notebook{% else %}All notes{% endif %}</h1>
+    <p class="muted">Search by title or text, or filter by notebook.</p>
+  </div>
+  <a class="btn btn-primary" href="/notes/new">+ New note</a>
+</div>
+
+<div class="stat-row">
+  <div class="stat"><strong>{{ notes | length }}</strong>
+    {% if q or notebook_id %}matching{% else %}total{% endif %} notes</div>
+  <div class="stat"><strong>{{ notebooks | length }}</strong> notebooks</div>
+</div>
+
+<div class="card flat toolbar">
+  <form method="get" action="/notes" class="row-form" style="width:100%">
+    <input name="q" type="search" value="{{ q }}"
+           placeholder="Search notes…">
+    <select name="notebook_id">
+      <option value="">All notebooks</option>
+      {% for notebook in notebooks %}
+      <option value="{{ notebook.id }}"
+              {% if notebook_id == notebook.id %}selected{% endif %}>
+        {{ notebook.name }}
+      </option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Apply</button>
+    {% if q or notebook_id %}
+    <a class="btn btn-ghost" href="/notes">Clear</a>
+    {% endif %}
+  </form>
+</div>
+
 {% if notes %}
-<ul class="note-list">
+<div class="note-grid">
   {% for note in notes %}
-  <li>
-    <a class="note-title" href="/notes/{{ note.id }}">{{ note.title }}</a>
-    <a class="badge" href="/notes?notebook_id={{ note.notebook_id }}">{{ note.notebook.name }}</a>
-    <span class="date">{{ note.created_at.strftime('%Y-%m-%d') }}</span>
-    <p class="preview">{{ note.text[:120] }}</p>
-  </li>
+  <a class="note-card" href="/notes/{{ note.id }}">
+    <div class="note-card-top">
+      <span class="badge">{{ note.notebook.name }}</span>
+      <span class="note-date">{{ note.updated_at.strftime('%b %d, %Y') }}</span>
+    </div>
+    <h3 class="note-card-title">{{ note.title }}</h3>
+    <p class="note-card-preview">{{ note.text | truncate(160) }}</p>
+    <div class="note-card-foot">
+      <span>{{ note.text | length }} characters</span>
+      <span class="note-arrow">→</span>
+    </div>
+  </a>
   {% endfor %}
-</ul>
+</div>
 {% else %}
-<p class="empty">No notes here. <a href="/notes/new">Create one</a>.</p>
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon">+</div>
+    <p class="empty-title">No notes found</p>
+    <p>{% if not notebooks %}
+      <a href="/notebooks">Create a notebook</a> first.
+      {% elif q or notebook_id %}
+      Try another search or <a href="/notes/new">write a new note</a>.
+      {% else %}
+      Start with <a href="/notes/new">your first note</a>.
+      {% endif %}</p>
+  </div>
+</div>
 {% endif %}
 {% endblock %}

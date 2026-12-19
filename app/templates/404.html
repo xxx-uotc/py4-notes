@@ -1,7 +1,19 @@
 {% extends "base.html" %}
-{% block title %}Not found · Notes{% endblock %}
+
+{% block title %}Not found{% endblock %}
+
 {% block content %}
-<h1>Not found</h1>
-<p>{{ message }}</p>
-<a href="/notes">← Back to all notes</a>
+<div class="card narrow">
+  <div class="empty-state" style="padding:10px 0 20px">
+    <div class="empty-icon">?</div>
+    <h1>Not found</h1>
+    <p>{{ message }}</p>
+    <p class="muted">
+      It may have been deleted, or it belongs to another account.
+    </p>
+    <a class="btn btn-primary" href="/notes" style="margin-top:12px">
+      Back to my notes
+    </a>
+  </div>
+</div>
 {% endblock %}

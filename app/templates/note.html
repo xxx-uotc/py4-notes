@@ -1,19 +1,27 @@
 {% extends "base.html" %}
-{% block title %}{{ note.title }} · Notes{% endblock %}
+
+{% block title %}{{ note.title }}{% endblock %}
+
 {% block content %}
-<article class="note-detail">
-  <h1>{{ note.title }}</h1>
-  <p class="date">
-    {{ note.created_at.strftime('%Y-%m-%d %H:%M') }}
-    · <a href="/notes?notebook_id={{ note.notebook_id }}">{{ note.notebook.name }}</a>
-  </p>
-  <div class="body">{{ note.text }}</div>
-</article>
-<div class="actions">
-  <a class="btn" href="/notes/{{ note.id }}/edit">Edit</a>
-  <form method="post" action="/notes/{{ note.id }}/delete">
-    <button class="btn danger" type="submit">Delete</button>
-  </form>
+<div class="page-head">
+  <div>
+    <a class="back" href="/notes">← All notes</a>
+    <h1>{{ note.title }}</h1>
+    <div class="meta-row">
+      <span class="badge">{{ note.notebook.name }}</span>
+      <span class="chip">Updated {{ note.updated_at.strftime('%Y-%m-%d %H:%M') }}</span>
+      <span class="chip">{{ note.text | length }} characters</span>
+    </div>
+  </div>
+  <div class="button-row">
+    <a class="btn btn-primary" href="/notes/{{ note.id }}/edit">Edit</a>
+    <form method="post" action="/notes/{{ note.id }}/delete"
+          class="inline-form"
+          onsubmit="return confirm('Delete this note?');">
+      <button type="submit" class="btn btn-danger">Delete</button>
+    </form>
+  </div>
 </div>
-<a href="/notes">← Back to all notes</a>
+
+<div class="card note-body">{{ note.text }}</div>
 {% endblock %}

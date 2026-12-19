@@ -1,34 +1,67 @@
 {% extends "base.html" %}
-{% block title %}Notebooks · Notes{% endblock %}
+
+{% block title %}Notebooks{% endblock %}
+
 {% block content %}
-<h1>Notebooks</h1>
-<p class="empty">Folders that keep your notes together.</p>
-{% if error %}<p class="error">{{ error }}</p>{% endif %}
-<form class="row-form" method="post" action="/notebooks">
-  <input name="name" type="text" maxlength="100" placeholder="Notebook name" required>
-  <button class="btn" type="submit">Add notebook</button>
-</form>
+<div class="page-head">
+  <div>
+    <h1>Notebooks</h1>
+    <p class="muted">Folders that keep your notes together.</p>
+  </div>
+  <a class="btn btn-primary" href="/notes/new">+ New note</a>
+</div>
+
+{% if error %}
+<div class="alert">{{ error }}</div>
+{% endif %}
+
+<div class="card flat">
+  <h2>Add a notebook</h2>
+  <form method="post" action="/notebooks" class="row-form">
+    <input name="name" type="text" maxlength="100" placeholder="Notebook name"
+           required>
+    <button type="submit" class="btn btn-primary">Add notebook</button>
+  </form>
+</div>
+
 {% if notebooks %}
-<ul class="nb-list">
-  {% for nb in notebooks %}
-  <li>
-    <div>
-      <a class="note-title" href="/notes?notebook_id={{ nb.id }}">{{ nb.name }}</a>
-      <span class="badge">{{ nb.notes | length }} note{{ '' if nb.notes | length == 1 else 's' }}</span>
+<div class="note-grid">
+  {% for notebook in notebooks %}
+  <div class="note-card">
+    <div class="note-card-top">
+      <span class="badge">Notebook</span>
+      <span class="note-date">{{ notebook.created_at.strftime('%b %d, %Y') }}</span>
     </div>
-    <div class="inline">
-      <form method="post" action="/notebooks/{{ nb.id }}/rename">
-        <input name="name" type="text" maxlength="100" value="{{ nb.name }}" required>
-        <button class="btn small" type="submit">Rename</button>
+    <h3 class="note-card-title">
+      <a href="/notes?notebook_id={{ notebook.id }}">{{ notebook.name }}</a>
+    </h3>
+    <p class="note-card-preview">
+      {{ notebook.notes | length }} note{{ '' if notebook.notes | length == 1 else 's' }}
+      in this notebook.
+    </p>
+    <div class="note-card-foot" style="flex-wrap:wrap; gap:8px">
+      <form method="post" action="/notebooks/{{ notebook.id }}/rename"
+            class="inline-form">
+        <input name="name" type="text" maxlength="100"
+               value="{{ notebook.name }}" required>
+        <button type="submit" class="btn btn-small btn-ghost">Rename</button>
       </form>
-      <form method="post" action="/notebooks/{{ nb.id }}/delete">
-        <button class="btn danger small" type="submit">Delete</button>
+      <form method="post" action="/notebooks/{{ notebook.id }}/delete"
+            class="inline-form"
+            onsubmit="return confirm('Delete this notebook and all its notes?');">
+        <button type="submit" class="btn btn-small btn-danger">Delete</button>
       </form>
     </div>
-  </li>
+  </div>
   {% endfor %}
-</ul>
+</div>
 {% else %}
-<p class="empty">No notebooks yet — add one above.</p>
+<div class="card">
+  <div class="empty-state">
+    <div class="empty-icon">+</div>
+    <p class="empty-title">No notebooks yet</p>
+    <p>Add one above, then create a note.</p>
+  </div>
+</div>
 {% endif %}
 {% endblock %}

@@ -3,26 +3,88 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}Notes{% endblock %}</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <title>{% block title %}Notes{% endblock %} · Notes</title>
+  <link rel="stylesheet" href="{{ url_for('static', path='/style.css') }}">
 </head>
 <body>
-  <header class="topbar">
-    <a class="brand" href="/notes">Notes</a>
-    <nav>
-      {% if user %}
-      <a href="/notes">All notes</a>
-      <a href="/notebooks">Notebooks</a>
-      <a class="btn" href="/notes/new">New note</a>
-      <span class="user-chip">{{ user.username }}</span>
-      <form method="post" action="/logout">
-        <button class="btn small" type="submit">Log out</button>
-      </form>
+  <div class="app-shell">
+    {% if user %}
+    <aside class="sidebar">
+      <a class="brand" href="/notes">
+        <span class="brand-mark">N</span>
+        <span>Notes</span>
+      </a>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">Workspace</div>
+        <nav class="side-nav">
+          <a class="side-link {% if request.url.path == '/notes' %}active{% endif %}"
+             href="/notes">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+              <rect x="4" y="3" width="16" height="18" rx="2"/>
+              <path d="M8 8h8M8 12h8M8 16h5"/>
+            </svg>
+            All notes
+          </a>
+          <a class="side-link {% if request.url.path == '/notebooks' %}active{% endif %}"
+             href="/notebooks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            </svg>
+            Notebooks
+          </a>
+          <a class="side-link" href="/docs">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+              <path d="M4 5a2 2 0 0 1 2-2h12v18H6a2 2 0 0 1-2-2z"/>
+              <path d="M8 7h6M8 11h6"/>
+            </svg>
+            API docs
+          </a>
+        </nav>
+      </div>
+
+      {% if notebooks is defined and notebooks %}
+      <div class="sidebar-section">
+        <div class="sidebar-label">Notebooks</div>
+        <nav class="side-nav">
+          {% for notebook in notebooks %}
+          <a class="side-link {% if notebook_id == notebook.id %}active{% endif %}"
+             href="/notes?notebook_id={{ notebook.id }}">
+            <span class="side-dot"></span>
+            {{ notebook.name }}
+          </a>
+          {% endfor %}
+        </nav>
+      </div>
       {% endif %}
-    </nav>
-  </header>
-  <main class="container">
-    {% block content %}{% endblock %}
-  </main>
+
+      <div class="sidebar-foot">
+        <div class="avatar">{{ user.username[0] | upper }}</div>
+        <div class="account-meta">
+          {{ user.username }}
+          <small>Signed in</small>
+        </div>
+        <form method="post" action="/logout" class="inline-form">
+          <button type="submit" class="logout-btn">Log out</button>
+        </form>
+      </div>
+    </aside>
+    {% endif %}
+
+    <div class="main-area">
+      <main class="container">
+        {% block content %}{% endblock %}
+      </main>
+      <footer class="footer">
+        Python in Industrial Environment · Lab #4 · FastAPI + Jinja2 + SQLite
+      </footer>
+    </div>
+  </div>
 </body>
 </html>
