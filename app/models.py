@@ -7,7 +7,7 @@ queries can be filtered by user without a join.
 
 from datetime import datetime
 
-from sqlalchemy import DateTime, ForeignKey, String, Text
+from sqlalchemy import Boolean, DateTime, ForeignKey, String, Text
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 
@@ -82,6 +82,12 @@ class Note(Base):
     )
     updated_at: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.now, onupdate=datetime.now, nullable=False
+    )
+    pinned: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
+    )
+    favorite: Mapped[bool] = mapped_column(
+        Boolean, default=False, nullable=False
     )
 
     notebook: Mapped["Notebook"] = relationship(back_populates="notes")

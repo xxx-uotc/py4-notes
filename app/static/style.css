@@ -498,3 +498,31 @@ input:focus, select:focus, textarea:focus {
   .sidebar-foot .account-meta { display: none; }
   h1 { font-size: 24px; }
 }
+
+/* Pinned and favorite flags */
+.note-card-top { flex-wrap: wrap; }
+.note-card.pinned { border-color: var(--brand); }
+.flag-chip {
+  background: var(--brand-soft);
+  color: var(--brand);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.flag-chip.fav { background: #fff3e0; color: #b26a00; }
+.check-row { display: flex; gap: 18px; flex-wrap: wrap; }
+.check-row label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.check-row input[type="checkbox"] {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--brand);
+}

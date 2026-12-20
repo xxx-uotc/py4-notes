@@ -15,6 +15,8 @@
   <div class="stat"><strong>{{ notes | length }}</strong>
     {% if q or notebook_id %}matching{% else %}total{% endif %} notes</div>
   <div class="stat"><strong>{{ notebooks | length }}</strong> notebooks</div>
+  <div class="stat"><strong>{{ notes | selectattr('favorite') | list | length }}</strong>
+    favorites</div>
 </div>
 
 <div class="card flat toolbar">
@@ -31,6 +33,11 @@
       {% endfor %}
     </select>
     <button type="submit" class="btn btn-primary">Apply</button>
+    {% if favorites %}
+    <a class="btn btn-ghost" href="/notes">★ Favorites ✕</a>
+    {% else %}
+    <a class="btn btn-ghost" href="/notes?favorites=1">★ Favorites</a>
+    {% endif %}
     {% if q or notebook_id %}
     <a class="btn btn-ghost" href="/notes">Clear</a>
     {% endif %}
@@ -40,9 +47,12 @@
 {% if notes %}
 <div class="note-grid">
   {% for note in notes %}
-  <a class="note-card" href="/notes/{{ note.id }}">
+  <a class="note-card{% if note.pinned %} pinned{% endif %}"
+     href="/notes/{{ note.id }}">
     <div class="note-card-top">
       <span class="badge">{{ note.notebook.name }}</span>
+      {% if note.pinned %}<span class="flag-chip">★ Pinned</span>{% endif %}
+      {% if note.favorite %}<span class="flag-chip fav">★ Favorite</span>{% endif %}
       <span class="note-date">{{ note.updated_at.strftime('%b %d, %Y') }}</span>
     </div>
     <h3 class="note-card-title">{{ note.title }}</h3>

@@ -41,12 +41,17 @@ data, and the same data is also available through a JSON API.
 - Note create, read, update and delete, plus a search over titles and
   bodies and a filter by notebook; validation errors are shown on the
   form.
+- **Pinned and favorite notes**: pinned notes stay at the top of the
+  list, favorites can be shown alone from the sidebar or the toolbar,
+  and both flags can be toggled on a note's page, set in the form or
+  changed through the JSON API.
 - A `/api` JSON API with GET, POST, PATCH and DELETE, Pydantic request
   validation and the documented status codes; `/docs` is interactive
   and can execute every API request.
-- A 26-case pytest suite covering the API, accounts, per-user
-  isolation, HTML pages and persistence; it uses a temporary database
-  and never touches the working `notes.db`.
+- A 37-case pytest suite covering the API, accounts, per-user
+  isolation, note flags, HTML pages, persistence and the upgrade of
+  an older database; it uses a temporary database and never touches
+  the working `notes.db`.
 - `.gitignore` excluding `venv/`, `.env` and `*.db`.
 
 ## How to run locally
@@ -78,7 +83,7 @@ app/
   templates/     base, notes, note, note_form, notebooks,
                  login, register, 404
   static/        style.css
-tests/         26 pytest cases (temporary database)
+tests/         37 pytest cases (temporary database)
 requirements.txt
 README.md
 .gitignore
@@ -98,6 +103,19 @@ site, then calls from `/docs` or from a script carry the same cookie.
 
 Validation errors are displayed on the form; a wrong password or a
 name that is already taken does not create an account.
+
+## Pinned and favorite notes
+
+Every note has two boolean flags, `pinned` and `favorite`, both `false`
+by default. Pinned notes are always listed first; the Favorites link in
+the sidebar (or the button in the toolbar) shows only favorites. On a
+note's page, the Pin and Favorite buttons toggle them, and the new/edit
+form has checkboxes for both.
+
+The same flags are available in the API: send them in `POST /api/notes`
+or `PATCH /api/notes/{id}`, and use `GET /api/notes?favorite=true` to
+list only favorites. An existing SQLite database created by an earlier
+version gets the two columns added automatically at start-up.
 
 ## JSON API
 
@@ -123,7 +141,8 @@ when there is no session.**
 
 Request bodies are validated by `schemas.py`: for example
 `POST /api/notes` needs `{"title": "...", "notebook_id": 1}` and an
-optional `"text"`. A missing field or an empty title returns 422 with
+optional `"text"`, `"pinned"` and `"favorite"`. A missing field or
+an empty title returns 422 with
 a JSON detail describing the error; an unknown id — or somebody
 else's id — returns 404.
 
@@ -137,12 +156,14 @@ curl -b cookies.txt https://py4-notes.onrender.com/api/notebooks
 
 ## Testing
 
-`tests/` contains 26 pytest cases grouped by topic: `test_api.py`
+`tests/` contains 37 pytest cases grouped by topic: `test_api.py`
 (status codes, validation, cascade delete), `test_auth.py`
 (registration, password hashing, login and logout),
 `test_isolation.py` (one account cannot read another's records),
-`test_pages.py` (HTML pages, search and filters) and
-`test_persistence.py` (data survives a restart).
+`test_pages.py` (HTML pages, search and filters),
+`test_persistence.py` (data survives a restart) and `test_flags.py`
+(pinned/favorite flags, page toggles, form checkboxes, filters and
+the automatic upgrade of an older database).
 
 `conftest.py` overrides the `get_db` dependency with a temporary
 SQLite file and sets `TESTING=1` so start-up seeding is skipped.

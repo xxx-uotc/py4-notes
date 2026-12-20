@@ -37,6 +37,15 @@
             </svg>
             Notebooks
           </a>
+          <a class="side-link {% if favorites is defined and favorites %}active{% endif %}"
+             href="/notes?favorites=1">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                 stroke-width="1.8" stroke-linecap="round"
+                 stroke-linejoin="round">
+              <path d="M12 3l2.7 5.5 6 .9-4.3 4.2 1 6-5.4-2.8-5.4 2.8 1-6L3.3 9.4l6-.9z"/>
+            </svg>
+            Favorites
+          </a>
           <a class="side-link" href="/docs">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
                  stroke-width="1.8" stroke-linecap="round"

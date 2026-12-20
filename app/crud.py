@@ -81,18 +81,23 @@ def list_notes(
     user_id: int,
     query: str = "",
     notebook_id: int | None = None,
+    favorite: bool | None = None,
 ) -> list[Note]:
     """Return the user's notes, optionally filtered and searched."""
     statement = select(Note).where(Note.user_id == user_id)
     if notebook_id is not None:
         statement = statement.where(Note.notebook_id == notebook_id)
+    if favorite is not None:
+        statement = statement.where(Note.favorite == favorite)
     text = query.strip()
     if text:
         pattern = f"%{text}%"
         statement = statement.where(
             or_(Note.title.ilike(pattern), Note.text.ilike(pattern))
         )
-    statement = statement.order_by(Note.updated_at.desc(), Note.id.desc())
+    statement = statement.order_by(
+        Note.pinned.desc(), Note.updated_at.desc(), Note.id.desc()
+    )
     return list(db.scalars(statement))
 
 
@@ -114,6 +119,8 @@ def create_note(
         text=data.text,
         notebook_id=data.notebook_id,
         user_id=user_id,
+        pinned=data.pinned,
+        favorite=data.favorite,
     )
     db.add(note)
     db.commit()
@@ -133,6 +140,21 @@ def update_note(
         note.title = data.title.strip()
     if data.text is not None:
         note.text = data.text
+    if data.pinned is not None:
+        note.pinned = data.pinned
+    if data.favorite is not None:
+        note.favorite = data.favorite
+    db.commit()
+    db.refresh(note)
+    return note
+
+
+def toggle_note_flag(db: Session, note: Note, field: str) -> Note:
+    """Flip the ``pinned`` or ``favorite`` flag of a note."""
+    if field == "pinned":
+        note.pinned = not note.pinned
+    else:
+        note.favorite = not note.favorite
     db.commit()
     db.refresh(note)
     return note

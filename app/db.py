@@ -45,6 +45,29 @@ def get_db() -> Generator[Session, None, None]:
         db.close()
 
 
+def _add_missing_note_flags(target: Engine) -> None:
+    """Add newer columns to an older SQLite database, if they are absent.
+
+    ``create_all`` never alters existing tables, so a database created
+    by an earlier version of the app needs these two columns added.
+    """
+    if target.url.get_backend_name() != "sqlite":
+        return
+    with target.begin() as connection:
+        columns = {
+            row[1]
+            for row in connection.exec_driver_sql("PRAGMA table_info(notes)")
+        }
+        for name in ("pinned", "favorite"):
+            if name not in columns:
+                connection.exec_driver_sql(
+                    f"ALTER TABLE notes ADD COLUMN {name} "
+                    "BOOLEAN NOT NULL DEFAULT 0"
+                )
+
+
 def init_db(target: Engine | None = None) -> None:
-    """Create the tables that do not exist yet."""
-    Base.metadata.create_all(target or engine)
+    """Create the tables that do not exist yet and upgrade old ones."""
+    engine_to_use = target or engine
+    Base.metadata.create_all(engine_to_use)
+    _add_missing_note_flags(engine_to_use)

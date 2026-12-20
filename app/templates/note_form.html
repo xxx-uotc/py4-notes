@@ -33,6 +33,13 @@
     <label for="text">Text</label>
     <textarea id="text" name="text" rows="10">{{ note.text if note else '' }}</textarea>
 
+    <div class="check-row">
+      <label><input type="checkbox" name="pinned" value="1"
+        {% if note and note.pinned %}checked{% endif %}> Pin to top</label>
+      <label><input type="checkbox" name="favorite" value="1"
+        {% if note and note.favorite %}checked{% endif %}> Add to favorites</label>
+    </div>
+
     <div class="button-row" style="margin-top:8px">
       <button type="submit" class="btn btn-primary">
         {% if note %}Save changes{% else %}Create note{% endif %}

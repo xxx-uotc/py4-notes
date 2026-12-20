@@ -255,19 +255,22 @@ def notes_page(
     request: Request,
     q: str = "",
     notebook_id: int | None = None,
+    favorites: str = "",
     user: User = Depends(auth.page_user),
     db: Session = Depends(get_db),
 ):
-    """List notes, with search and a notebook filter."""
+    """List notes, with search, notebook and favorites filters."""
+    favorite = True if favorites else None
     return templates.TemplateResponse(
         request,
         "notes.html",
         page_context(
             request, user,
-            notes=crud.list_notes(db, user.id, q, notebook_id),
+            notes=crud.list_notes(db, user.id, q, notebook_id, favorite),
             notebooks=crud.list_notebooks(db, user.id),
             q=q,
             notebook_id=notebook_id,
+            favorites=bool(favorites),
         ),
     )
 
@@ -297,6 +300,8 @@ def note_create(
     title: str = Form(...),
     text: str = Form(""),
     notebook_id: int = Form(...),
+    pinned: str = Form(""),
+    favorite: str = Form(""),
     user: User = Depends(auth.page_user),
     db: Session = Depends(get_db),
 ):
@@ -314,7 +319,8 @@ def note_create(
         )
     try:
         payload = schemas.NoteCreate(
-            title=title, text=text, notebook_id=notebook_id
+            title=title, text=text, notebook_id=notebook_id,
+            pinned=bool(pinned), favorite=bool(favorite),
         )
     except ValueError:
         return templates.TemplateResponse(
@@ -386,6 +392,8 @@ def note_edit_submit(
     title: str = Form(...),
     text: str = Form(""),
     notebook_id: int = Form(...),
+    pinned: str = Form(""),
+    favorite: str = Form(""),
     user: User = Depends(auth.page_user),
     db: Session = Depends(get_db),
 ):
@@ -408,7 +416,8 @@ def note_edit_submit(
         db,
         note,
         schemas.NoteUpdate(
-            title=title, text=text, notebook_id=notebook_id
+            title=title, text=text, notebook_id=notebook_id,
+            pinned=bool(pinned), favorite=bool(favorite),
         ),
     )
     if updated is None:
@@ -432,6 +441,40 @@ def note_delete(
     crud.delete_note(db, note)
     return RedirectResponse(
         url="/notes", status_code=status.HTTP_303_SEE_OTHER
+    )
+
+
+@app.post("/notes/{note_id}/pin", include_in_schema=False)
+def note_toggle_pin(
+    request: Request,
+    note_id: int,
+    user: User = Depends(auth.page_user),
+    db: Session = Depends(get_db),
+):
+    """Pin or unpin a note from its detail page."""
+    note = crud.get_note(db, user.id, note_id)
+    if note is None:
+        return not_found(request, user, "Note not found.")
+    crud.toggle_note_flag(db, note, "pinned")
+    return RedirectResponse(
+        url=f"/notes/{note_id}", status_code=status.HTTP_303_SEE_OTHER
+    )
+
+
+@app.post("/notes/{note_id}/favorite", include_in_schema=False)
+def note_toggle_favorite(
+    request: Request,
+    note_id: int,
+    user: User = Depends(auth.page_user),
+    db: Session = Depends(get_db),
+):
+    """Add or remove a note from the favorites."""
+    note = crud.get_note(db, user.id, note_id)
+    if note is None:
+        return not_found(request, user, "Note not found.")
+    crud.toggle_note_flag(db, note, "favorite")
+    return RedirectResponse(
+        url=f"/notes/{note_id}", status_code=status.HTTP_303_SEE_OTHER
     )
 
 
@@ -525,11 +568,12 @@ def api_notebook_delete(
 def api_notes(
     q: str = "",
     notebook_id: int | None = None,
+    favorite: bool | None = None,
     user: User = Depends(auth.api_user),
     db: Session = Depends(get_db),
 ):
-    """List notes, with optional ?q= search and ?notebook_id= filter."""
-    return crud.list_notes(db, user.id, q, notebook_id)
+    """List notes, with ?q=, ?notebook_id= and ?favorite= filters."""
+    return crud.list_notes(db, user.id, q, notebook_id, favorite)
 
 
 @app.post(

@@ -42,6 +42,8 @@ class NoteCreate(BaseModel):
     title: str = Field(min_length=1, max_length=150)
     text: str = ""
     notebook_id: int
+    pinned: bool = False
+    favorite: bool = False
 
 
 class NoteUpdate(BaseModel):
@@ -50,6 +52,8 @@ class NoteUpdate(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=150)
     text: str | None = None
     notebook_id: int | None = None
+    pinned: bool | None = None
+    favorite: bool | None = None
 
 
 class NoteOut(BaseModel):
@@ -63,3 +67,5 @@ class NoteOut(BaseModel):
     notebook_id: int
     created_at: datetime
     updated_at: datetime
+    pinned: bool
+    favorite: bool

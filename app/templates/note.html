@@ -11,9 +11,23 @@
       <span class="badge">{{ note.notebook.name }}</span>
       <span class="chip">Updated {{ note.updated_at.strftime('%Y-%m-%d %H:%M') }}</span>
       <span class="chip">{{ note.text | length }} characters</span>
+      {% if note.pinned %}<span class="chip">★ Pinned</span>{% endif %}
+      {% if note.favorite %}<span class="chip">★ Favorite</span>{% endif %}
     </div>
   </div>
   <div class="button-row">
+    <form method="post" action="/notes/{{ note.id }}/pin"
+          class="inline-form">
+      <button type="submit" class="btn btn-ghost btn-small">
+        {% if note.pinned %}Unpin{% else %}★ Pin{% endif %}
+      </button>
+    </form>
+    <form method="post" action="/notes/{{ note.id }}/favorite"
+          class="inline-form">
+      <button type="submit" class="btn btn-ghost btn-small">
+        {% if note.favorite %}Unfavorite{% else %}★ Favorite{% endif %}
+      </button>
+    </form>
     <a class="btn btn-primary" href="/notes/{{ note.id }}/edit">Edit</a>
     <form method="post" action="/notes/{{ note.id }}/delete"
           class="inline-form"
