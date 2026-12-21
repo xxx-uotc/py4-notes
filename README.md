@@ -1,6 +1,6 @@
 # Course "Python in Industrial Environment"
 
-## Lab #4 — Web Programming
+## Lab #4
 
 **Author:** Xu Xiaoxuan  
 **Instructor:** Kiryl Atrokhau  
@@ -50,13 +50,13 @@ data, and the same data is also available through a JSON API.
 - A `/api` JSON API with GET, POST, PATCH and DELETE, Pydantic request
   validation and the documented status codes; `/docs` is interactive
   and can execute every API request.
-- A 42-case pytest suite covering the API, accounts, per-user
-  isolation, note flags, HTML pages, persistence, presentation details
-  and the upgrade of an older database; it uses a temporary database
-  and never touches the working `notes.db`.
+- A 46-case pytest suite covering the API, accounts, per-user
+  isolation, note flags, HTML pages, persistence, presentation details,
+  demo credentials and the upgrade of an older database; it uses a
+  temporary database and never touches the working `notes.db`.
 - `.gitignore` excluding `venv/`, `.env` and `*.db`.
 
-## How to run locally
+## Running on your computer
 
 ```powershell
 python -m venv venv
@@ -67,7 +67,8 @@ uvicorn app.main:app --reload
 
 Then open <http://127.0.0.1:8000> and register, or use the demo
 account **demo / demo1234**. The SQLite file `notes.db` is created in
-the project folder on the first start.
+the project folder on the first start. To use a different demo
+password, set `DEMO_PASSWORD` before starting the application.
 
 ## Project structure
 
@@ -85,7 +86,7 @@ app/
   templates/     base, notes, note, note_form, notebooks,
                  login, register, 404
   static/        style.css
-tests/         42 pytest cases (temporary database)
+tests/         46 pytest cases (temporary database)
 requirements.txt
 README.md
 .gitignore
@@ -158,7 +159,7 @@ curl -b cookies.txt https://py4-notes.onrender.com/api/notebooks
 
 ## Testing
 
-`tests/` contains 42 pytest cases grouped by topic: `test_api.py`
+`tests/` contains 46 pytest cases grouped by topic: `test_api.py`
 (status codes, validation, cascade delete), `test_auth.py`
 (registration, password hashing, login and logout),
 `test_isolation.py` (one account cannot read another's records),
@@ -166,7 +167,9 @@ curl -b cookies.txt https://py4-notes.onrender.com/api/notebooks
 `test_persistence.py` (data survives a restart), `test_flags.py`
 (pinned/favorite flags, page toggles, form checkboxes, filters and
 the automatic upgrade of an older database) and `test_presentation.py`
-(relative timestamps, colour-coded notebooks, confirmation prompts).
+(relative timestamps, colour-coded notebooks, confirmation prompts)
+and `test_seed.py` (demo data and credentials set through the
+environment).
 
 `conftest.py` overrides the `get_db` dependency with a temporary
 SQLite file and sets `TESTING=1` so start-up seeding is skipped.
@@ -178,8 +181,8 @@ venv\Scripts\activate
 python -m pytest -q
 ```
 
-The `curl` example above uses the demo account from "How to run
-locally"; use the password shown there when trying the commands.
+The `curl` example above uses the demo account from "Running on your
+computer"; use the password shown there when trying the commands.
 
 ## Configuration
 
@@ -187,7 +190,14 @@ locally"; use the password shown there when trying the commands.
 | --- | --- | --- |
 | `DATABASE_URL` | SQLAlchemy URL for the database. | `sqlite:///./notes.db` |
 | `SECRET_KEY` | Key used to sign the session cookie. | random key per start |
+| `DEMO_USERNAME` | Name of the public demo account. | `demo` |
+| `DEMO_PASSWORD` | Password of the public demo account. | `demo1234` |
 | `TESTING` | Set to `1` to skip start-up seeding. | unset |
+
+Secret values are set through environment variables: `SECRET_KEY`
+signs the session and `DEMO_PASSWORD` chooses the demo password. The
+published `demo1234` is only the public default for the demonstration
+account — never use a real password on the deployed service.
 
 Set `SECRET_KEY` to a fixed random value in production, otherwise
 sessions are invalidated whenever the process restarts.
@@ -212,10 +222,11 @@ The repository is public and the default branch is `main`. Each
 change is committed with a meaningful message — check the history
 with `git log --oneline`.
 
-The app was built up step by step in eight commits from 12/13 to
+The app was built up step by step in nine commits from 12/13 to
 12/21: the initial CRUD app, notebooks and cascade delete, the JSON
 API, accounts and isolation, the pytest suite, the UI redesign,
-pinned and favorite notes, and the final polish. Every commit is a
+pinned and favorite notes, the final polish, and the alignment of the
+README and demo credentials with the assignment. Every commit is a
 real change with the tests run before it was pushed, and Render
 deploys each push automatically.
 
@@ -224,8 +235,8 @@ committed.
 
 ## Final check
 
-- `python -m pytest -q` — 42 passed.
+- `python -m pytest -q` — 46 passed.
 - Application, Repository and Hosting links are at the top of this
   file; `/docs` documents every API route.
-- Demo account: see "How to run locally".
-- `git log --oneline` shows the eight commits on `main`.
+- Demo account: see "Running on your computer".
+- `git log --oneline` shows the nine commits on `main`.
