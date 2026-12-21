@@ -6,6 +6,7 @@ from /docs works right after logging in on the website.
 
 import os
 from contextlib import asynccontextmanager
+from datetime import datetime
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Form, HTTPException, Request, status
@@ -23,6 +24,26 @@ from app.security import session_secret
 
 BASE_DIR = Path(__file__).resolve().parent
 templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
+
+
+def timeago(value: datetime) -> str:
+    """Format a datetime as a friendly relative time for the pages."""
+    seconds = max(0, int((datetime.now() - value).total_seconds()))
+    if seconds < 60:
+        return "just now"
+    minutes = seconds // 60
+    if minutes < 60:
+        return f"{minutes} minute{'s' if minutes != 1 else ''} ago"
+    hours = minutes // 60
+    if hours < 24:
+        return f"{hours} hour{'s' if hours != 1 else ''} ago"
+    days = hours // 24
+    if days < 30:
+        return f"{days} day{'s' if days != 1 else ''} ago"
+    return value.strftime("%b %d, %Y")
+
+
+templates.env.filters["timeago"] = timeago
 
 
 @asynccontextmanager

@@ -9,7 +9,8 @@
     <h1>{{ note.title }}</h1>
     <div class="meta-row">
       <span class="badge">{{ note.notebook.name }}</span>
-      <span class="chip">Updated {{ note.updated_at.strftime('%Y-%m-%d %H:%M') }}</span>
+      <span class="chip">Updated {{ note.updated_at | timeago }}</span>
+      <span class="chip">{{ note.updated_at.strftime('%Y-%m-%d %H:%M') }}</span>
       <span class="chip">{{ note.text | length }} characters</span>
       {% if note.pinned %}<span class="chip">★ Pinned</span>{% endif %}
       {% if note.favorite %}<span class="chip">★ Favorite</span>{% endif %}

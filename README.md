@@ -37,6 +37,8 @@ data, and the same data is also available through a JSON API.
   record belonging to another account is simply not found (404).
 - A responsive two-column layout: sidebar navigation, note card grids,
   stat counters, empty states and styled forms in `static/style.css`.
+  Notebooks are colour-coded in the sidebar, and dates appear as
+  friendly relative times with exact timestamps on the detail page.
 - Notebook pages: list, create, rename and delete.
 - Note create, read, update and delete, plus a search over titles and
   bodies and a filter by notebook; validation errors are shown on the
@@ -48,10 +50,10 @@ data, and the same data is also available through a JSON API.
 - A `/api` JSON API with GET, POST, PATCH and DELETE, Pydantic request
   validation and the documented status codes; `/docs` is interactive
   and can execute every API request.
-- A 37-case pytest suite covering the API, accounts, per-user
-  isolation, note flags, HTML pages, persistence and the upgrade of
-  an older database; it uses a temporary database and never touches
-  the working `notes.db`.
+- A 42-case pytest suite covering the API, accounts, per-user
+  isolation, note flags, HTML pages, persistence, presentation details
+  and the upgrade of an older database; it uses a temporary database
+  and never touches the working `notes.db`.
 - `.gitignore` excluding `venv/`, `.env` and `*.db`.
 
 ## How to run locally
@@ -83,7 +85,7 @@ app/
   templates/     base, notes, note, note_form, notebooks,
                  login, register, 404
   static/        style.css
-tests/         37 pytest cases (temporary database)
+tests/         42 pytest cases (temporary database)
 requirements.txt
 README.md
 .gitignore
@@ -156,14 +158,15 @@ curl -b cookies.txt https://py4-notes.onrender.com/api/notebooks
 
 ## Testing
 
-`tests/` contains 37 pytest cases grouped by topic: `test_api.py`
+`tests/` contains 42 pytest cases grouped by topic: `test_api.py`
 (status codes, validation, cascade delete), `test_auth.py`
 (registration, password hashing, login and logout),
 `test_isolation.py` (one account cannot read another's records),
 `test_pages.py` (HTML pages, search and filters),
-`test_persistence.py` (data survives a restart) and `test_flags.py`
+`test_persistence.py` (data survives a restart), `test_flags.py`
 (pinned/favorite flags, page toggles, form checkboxes, filters and
-the automatic upgrade of an older database).
+the automatic upgrade of an older database) and `test_presentation.py`
+(relative timestamps, colour-coded notebooks, confirmation prompts).
 
 `conftest.py` overrides the `get_db` dependency with a temporary
 SQLite file and sets `TESTING=1` so start-up seeding is skipped.
@@ -174,6 +177,9 @@ is never opened by the suite.
 venv\Scripts\activate
 python -m pytest -q
 ```
+
+The `curl` example above uses the demo account from "How to run
+locally"; use the password shown there when trying the commands.
 
 ## Configuration
 
@@ -206,5 +212,20 @@ The repository is public and the default branch is `main`. Each
 change is committed with a meaningful message — check the history
 with `git log --oneline`.
 
+The app was built up step by step in eight commits from 12/13 to
+12/21: the initial CRUD app, notebooks and cascade delete, the JSON
+API, accounts and isolation, the pytest suite, the UI redesign,
+pinned and favorite notes, and the final polish. Every commit is a
+real change with the tests run before it was pushed, and Render
+deploys each push automatically.
+
 `venv/`, `__pycache__/`, `.pytest_cache/`, `.env` and `*.db` are never
 committed.
+
+## Final check
+
+- `python -m pytest -q` — 42 passed.
+- Application, Repository and Hosting links are at the top of this
+  file; `/docs` documents every API route.
+- Demo account: see "How to run locally".
+- `git log --oneline` shows the eight commits on `main`.

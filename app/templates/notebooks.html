@@ -30,7 +30,7 @@
   <div class="note-card">
     <div class="note-card-top">
       <span class="badge">Notebook</span>
-      <span class="note-date">{{ notebook.created_at.strftime('%b %d, %Y') }}</span>
+      <span class="note-date">{{ notebook.created_at | timeago }}</span>
     </div>
     <h3 class="note-card-title">
       <a href="/notes?notebook_id={{ notebook.id }}">{{ notebook.name }}</a>

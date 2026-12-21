@@ -53,7 +53,7 @@
       <span class="badge">{{ note.notebook.name }}</span>
       {% if note.pinned %}<span class="flag-chip">★ Pinned</span>{% endif %}
       {% if note.favorite %}<span class="flag-chip fav">★ Favorite</span>{% endif %}
-      <span class="note-date">{{ note.updated_at.strftime('%b %d, %Y') }}</span>
+      <span class="note-date">{{ note.updated_at | timeago }}</span>
     </div>
     <h3 class="note-card-title">{{ note.title }}</h3>
     <p class="note-card-preview">{{ note.text | truncate(160) }}</p>

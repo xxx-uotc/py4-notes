@@ -59,13 +59,16 @@
       </div>
 
       {% if notebooks is defined and notebooks %}
+      {% set dot_colors = ['#4f46e5', '#0ea5e9', '#f59e0b',
+                           '#10b981', '#ec4899'] %}
       <div class="sidebar-section">
         <div class="sidebar-label">Notebooks</div>
         <nav class="side-nav">
           {% for notebook in notebooks %}
           <a class="side-link {% if notebook_id == notebook.id %}active{% endif %}"
              href="/notes?notebook_id={{ notebook.id }}">
-            <span class="side-dot"></span>
+            <span class="side-dot"
+                  style="background: {{ dot_colors[loop.index0 % 5] }}"></span>
             {{ notebook.name }}
           </a>
           {% endfor %}
